@@ -1,0 +1,58 @@
+# ==============================================================================
+# Module 2 - Modélisation BIM & Visualisation
+# ALLO MAISON DIGITAL 5.0
+# ==============================================================================
+
+# --- Core Framework ---
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+pydantic==2.5.3
+pydantic-settings==2.1.0
+python-multipart==0.0.6
+python-dotenv==1.0.0
+
+# --- Logging ---
+loguru==0.7.2
+
+# --- DWG/DXF Generation ---
+ezdxf==1.1.3
+Pillow==10.2.0
+
+# --- BIM/IFC ---
+# ifcopenshell via système ou pip
+ifcopenshell==0.8.4.post1
+
+# --- 3D Processing ---
+numpy==1.26.3
+scipy==1.12.0
+trimesh==4.0.8
+pyglet==2.0.10
+
+# --- Video Production ---
+moviepy==1.0.3
+imageio==2.33.1
+imageio-ffmpeg==0.4.9
+opencv-python-headless==4.9.0.80
+
+# --- HTTP Client (APIs: Meshy.ai, Luma, Runway, Pika) ---
+httpx==0.26.0
+aiofiles==23.2.1
+
+# --- Visualization ---
+matplotlib==3.8.2
+plotly==5.18.0
+
+# --- Database ---
+psycopg2-binary==2.9.9
+sqlalchemy==2.0.23
+
+# --- Templates ---
+jinja2==3.1.3
+
+# --- Data Processing ---
+orjson==3.9.12
+lxml==5.1.0
+
+# --- Tests ---
+pytest==7.4.4
+pytest-asyncio==0.23.3

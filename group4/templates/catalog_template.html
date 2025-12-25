@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ catalog_name }} - Catalogue</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 2rem; }
+        .header { text-align: center; margin-bottom: 2rem; }
+        .product { border: 1px solid #ddd; padding: 1rem; margin: 1rem 0; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>{{ catalog_name }}</h1>
+        <p>Généré le {{ date }}</p>
+    </div>
+    
+    {% for product in products %}
+    <div class="product">
+        <h3>{{ product.name }}</h3>
+        <p>SKU: {{ product.sku }}</p>
+        <p>{{ product.description }}</p>
+        {% if include_prices %}
+        <p><strong>{{ product.price }} € / {{ product.unit }}</strong></p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</body>
+</html>

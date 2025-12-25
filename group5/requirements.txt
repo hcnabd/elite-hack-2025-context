@@ -1,0 +1,54 @@
+# ===========================================
+# CERVEAU DIGITAL ALLO MAISON 5.0
+# Dépendances Python - Industry 5.0
+# ===========================================
+
+# ===== Dashboard Streamlit =====
+streamlit>=1.29.0
+streamlit-autorefresh>=1.0.1
+
+# ===== Visualisation =====
+plotly>=5.18.0
+altair>=5.2.0
+matplotlib>=3.8.2
+seaborn>=0.13.0
+
+# ===== LangChain & OpenAI =====
+langchain>=0.1.0
+langchain-openai>=0.0.2
+langchain-community>=0.0.10
+openai>=1.6.1
+
+# ===== Machine Learning =====
+scikit-learn>=1.3.2
+joblib>=1.3.2
+
+# ===== Optimisation / Ordonnancement =====
+pulp>=2.7.0
+scipy>=1.11.4
+
+# ===== Data Processing =====
+pandas>=2.1.3
+numpy>=1.26.2
+
+# ===== IoT / MQTT =====
+paho-mqtt>=1.6.1
+
+# ===== Base de données =====
+psycopg2-binary>=2.9.9
+sqlalchemy>=2.0.23
+redis>=5.0.1
+
+# ===== API REST =====
+fastapi>=0.104.1
+uvicorn[standard]>=0.24.0
+python-multipart>=0.0.6
+
+# ===== Utilitaires =====
+python-dotenv>=1.0.0
+pydantic>=2.5.2
+loguru>=0.7.2
+httpx>=0.25.0
+
+# ===== Tests =====
+pytest>=7.4.3

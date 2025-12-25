@@ -1,0 +1,219 @@
+services:
+  # ===========================================
+  # GROUPE 1 : Import et Analyse de Base
+  # Modules 1 (Extraction specs) & 6 (TCO)
+  # ===========================================
+  group1-import-analyse:
+    build:
+      context: ./group1
+      dockerfile: Dockerfile
+    image: ribif-group1:latest
+    container_name: ribif-group1
+    volumes:
+      - shared-data:/app/data
+      - ./group1/src:/app/src
+    environment:
+      - PYTHONUNBUFFERED=1
+      - DATABASE_URL=postgresql://user:${DB_PASSWORD}@db:5432/ribif
+    ports:
+      - "8001:8001"
+    networks:
+      - ribif-net
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ===========================================
+  # GROUPE 2 : Modélisation et Visualisation
+  # Modules 2 (Plans DWG/IFC) & 3 (Vidéo HD)
+  # ===========================================
+  group2-modelisation-visu:
+    build:
+      context: ./group2
+      dockerfile: Dockerfile
+    image: ribif-group2:latest
+    container_name: ribif-group2
+    volumes:
+      - shared-data:/app/data
+      - ./group2/src:/app/src
+    depends_on:
+      group1-import-analyse:
+        condition: service_healthy
+    environment:
+      - PYTHONUNBUFFERED=1
+      - BLENDER_PATH=/usr/bin/blender
+    ports:
+      - "8002:8002"
+    networks:
+      - ribif-net
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ===========================================
+  # GROUPE 3 : Sourcing et Négociations
+  # Modules 4 (Sourcing) & 5 (Négociation IA)
+  # ===========================================
+  group3-sourcing-nego:
+    build:
+      context: ./group3
+      dockerfile: Dockerfile
+    image: ribif-group3:latest
+    container_name: ribif-group3
+    volumes:
+      - shared-data:/app/data
+      - ./group3/src:/app/src
+    depends_on:
+      group1-import-analyse:
+        condition: service_healthy
+    environment:
+      - PYTHONUNBUFFERED=1
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - TWILIO_ACCOUNT_SID=${TWILIO_ACCOUNT_SID}
+      - TWILIO_AUTH_TOKEN=${TWILIO_AUTH_TOKEN}
+    ports:
+      - "8000:8000"
+    networks:
+      - ribif-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ===========================================
+  # GROUPE 4 : Business et Catalogue
+  # Modules 7 (Business Plan) & 9 (Catalogue)
+  # ===========================================
+  group4-business-catalogue:
+    build:
+      context: ./group4
+      dockerfile: Dockerfile
+    image: ribif-group4:latest
+    container_name: ribif-group4
+    volumes:
+      - shared-data:/app/data
+      - ./group4/src:/app/src
+      - ./group4/templates:/app/templates
+    depends_on:
+      group1-import-analyse:
+        condition: service_healthy
+      group3-sourcing-nego:
+        condition: service_healthy
+    environment:
+      - PYTHONUNBUFFERED=1
+    ports:
+      - "8003:8003"
+      - "8502:8502"
+    networks:
+      - 
+      
+    healthcheck:
+      test: ["CMD", "python", "healthcheck.py"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ===========================================
+  # GROUPE 5 : Digital Twin et Cerveau IA
+  # Module 8 (Jumeau numérique, Ordonnancement, 
+  # Qualité/Maintenance, Dashboard KPI)
+  # ===========================================
+  group5-digital-twin:
+    build:
+      context: ./group5
+      dockerfile: Dockerfile
+    image: ribif-group5:latest
+    container_name: ribif-group5
+    volumes:
+      - shared-data:/app/data
+      - ./group5/src:/app/src
+    depends_on:
+      group2-modelisation-visu:
+        condition: service_healthy
+      group4-business-catalogue:
+        condition: service_healthy
+    environment:
+      - PYTHONUNBUFFERED=1
+      - STREAMLIT_SERVER_PORT=8501
+      - STREAMLIT_SERVER_ADDRESS=0.0.0.0
+    ports:
+      - "8501:8501"
+    networks:
+      - ribif-net
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8501/_stcore/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # ===========================================
+  # BASE DE DONNÉES PostgreSQL
+  # ===========================================
+  db:
+    image: postgres:15-alpine
+    container_name: ribif-db
+    environment:
+      POSTGRES_DB: ribif
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+    networks:
+      - ribif-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U user -d ribif"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  # ===========================================
+  # RABBITMQ pour Messages Async (Optionnel)
+  # ===========================================
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: ribif-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-ribif}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-ribif123}
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    networks:
+      - ribif-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+# ===========================================
+# RÉSEAUX
+# ===========================================
+networks:
+  ribif-net:
+    driver: bridge
+    name: ribif-network
+
+# ===========================================
+# VOLUMES PERSISTANTS
+# ===========================================
+volumes:
+  shared-data:
+    name: ribif-shared-data
+  db-data:
+    name: ribif-db-data
